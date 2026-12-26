@@ -171,6 +171,23 @@ The corpus and generated tests of [part 12](https://github.com/tsoniclang/tsonic
 
 ### Random programs
 
+- In `test/emit/body.test.mjs`, `randomBody` uses `randomBlock` for
+  nested statements and `randomStep` to record the operations for
+  `execute`. `test/emit/control/scope.test.mjs` drives scope cases with `drive`.
+  In `test/program/build.mjs`, `compute` takes the numeric type and
+  arithmetic mode together. The loan and slot tests set the mode at
+  the call. In `test/runtime/sharing/shared.test.mjs`, `traced` runs
+  `workerRaceProgram` to compare final release and upgrade in workers.
+- In `test/output`, `generate.mjs` builds the input with `generate`.
+  In `lower.mjs`, `printed` lowers routines, blocks, statements and
+  expressions. In `shape.mjs`, compare `expected` from the original
+  input with `parsed` from the printed JavaScript.
+- In `test/program/build.ts`, `functionResult` supplies the result type
+  and passing mode for `signature`, `instance` and `external`.
+  `test/program/numbers.ts` uses `publishNumber` for both `add` and
+  `addConversion`. In `test/project/client.ts`, `moduleConstant` and
+  `closes` construct the corresponding program rows.
+
 Hand-built programs for the target follow the storage rules of lowering. A read of a module constant borrows its place. A constant converted for reading to an interface goes through a read slot. For a call that changes an object in the caller, an interface can own an object with a mutable loan in a field. Borrow the interface variable for the call. Compare changes at both constant and variable keys, including replacement of a whole receiver, against the caller's storage or the independent interpreter.
 
 `test/emit/releases/nested-releases.test.mjs` takes the first 80 seeds of the [shared release comparisons](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/12-cases.md#programs-generated-sets-and-commands). `test/emit/releases/chains.test.mjs` runs all 18 long chains in both success and failure and the first 24 seeds of the trees. The boundary operation `started` reads one item and returns the same iterator. Its `return()` runs the failing finalizer when the owner releases it. The output tree tests use the same sequence of random choices as the shared release trees.

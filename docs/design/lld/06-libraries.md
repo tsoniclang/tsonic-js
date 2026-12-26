@@ -214,6 +214,14 @@ A signature whose places are not known is left out without its inputs, so it rul
 
 ### Several signatures
 
+In `libraries/describe.mjs`, `Description` passes the access path, source
+site and omission handler together to `#type`. It groups the kind of call
+and receiver with the site in `#calls`. In `libraries/signatures.mjs`,
+`calls` visits each signature through `describeSignature`. For each
+argument count, `describeCount` uses `addCandidate` and `narrowInput`
+to account for the choices left by earlier signatures. `leaveCall`
+records an omission.
+
 TypeScript takes the first signature that accepts the arguments. Its order is not always the written one: signatures with an input whose type is written as one literal (`"end"`, `1`, `true` or `null`, not a union or an alias) come first. `ordered` in signatures.mjs does the same as `reorderCandidates` of TypeScript 6. The link keeps the number of the signature as it is written. For each signature in this order, each number of inputs and each choice of parts of the unions there is one candidate:
 
 1. An earlier signature that accepts the same inputs is the one that TypeScript takes. Then this candidate is never called and is dropped. Values of a fixed list are tested one by one, and only those that are left stay.
