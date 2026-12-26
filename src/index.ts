@@ -40,6 +40,8 @@ export class ExternalSite implements ImplicitlyCopyable {
     readonly source: string;
     readonly start: uint32;
     readonly name: string;
+    readonly declaringClass: string | null;
+    readonly constructs: boolean;
     readonly method: boolean;
     readonly plain: boolean;
     readonly locations: boolean;
@@ -54,6 +56,9 @@ export class ExternalSite implements ImplicitlyCopyable {
         this.source = module.name;
         this.start = program.site(external.origin).start;
         this.name = external.name;
+        const owner = external.declaringClass;
+        this.declaringClass = owner === null ? null : program.rows.nameOfDeclaration(owner);
+        this.constructs = external.constructs();
         this.method = external.signature.receiver;
         this.plain = this.method && plain(program, program.rows.inputs.at(program.rows.pool.at(inputs, 0)).type);
         this.locations = loans !== 0;

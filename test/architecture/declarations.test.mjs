@@ -53,3 +53,26 @@ test("the results have the fields that the declarations name", async () => {
     const { diagnostic } = program().project.emit();
     assert.deepEqual([diagnostic.code, Object.keys(diagnostic.site)], ["JS_PROVIDER", ["instance", "source", "start"]]);
 });
+
+test("native sites preserve the class even when an opaque id suggests a different one", async () => {
+    const api = await import("@tsonic/javascript");
+    const { nameAll } = await import(new URL("statements.mjs", import.meta.resolve("@tsonic/host/build")));
+    const text = `declare class Box { constructor(); static make(): Box; size(): int32; }
+export function run(): int32 { const b = new Box(); return Box.make().size(); }`;
+    const rules = { fails: false, reenters: false, thread: "any", requires: "nothing", inputs: [] };
+    const project = api.createProject(false);
+    api.limitSource(project, 10, 1000000, 100000, 100);
+    api.limitAnalysis(project, 128, 100000000, 1000);
+    api.limitEvaluation(project, 10000, 128, 100000);
+    api.addModule(project, "app", "entry.ts", Buffer.from(text));
+    const facts = { Box: { category: "owner", release: "platform" }, "Box.constructor": rules, "Box.make": rules,
+        "Box.size": { ...rules, receiver: { escapes: "no" } } };
+    nameAll(api, project, { instance: "app", module: "entry.ts" }, text,
+        Object.entries(facts).map(([name, facts], i) => ({ name, facts, id: "opaque#Other." + i })));
+    api.addRoot(project, "app", "entry.ts");
+    const { program, diagnostics, issue, limit } = api.checkSource(project);
+    assert.ok(program, JSON.stringify({ diagnostics, issue, limit }));
+    assert.deepEqual(api.externals(program).map(s => [s.declaringClass, s.constructs, s.method]), [
+        ["Box", true, false], ["Box", false, false], ["Box", false, true],
+    ]);
+});

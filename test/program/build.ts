@@ -342,7 +342,7 @@ export function external(builder: mut<Builder>, draft: Draft, name: string, spec
     const rules = new ExternalRules(name, false, new OperationRule(false, true, true, new OperationSupport(null, null), null), null, new InputRules(createList<ParameterRule>(), createList<PlaceRule>()));
     const position = builder.rows.externals.count();
     const named = definition(builder, name);
-    builder.rows.externals.append(new External(named, new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
+    builder.rows.externals.append(new External(named, null, new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
     const target = new LibraryExport(specifier, accessNamed, name);
     builder.links.add(name, formNative, target);
     return position;

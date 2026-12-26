@@ -329,7 +329,7 @@ export function external(project: mut<Project>, definition: Definition, id: stri
     const header = signature(project, draft, 0);
     const rules = new ExternalRules(id, false, new OperationRule(false, true, true, new OperationSupport(null, null), null), null, new InputRules(createList<ParameterRule>(), createList<PlaceRule>()));
     const position = project.builder.rows.externals.count();
-    project.builder.rows.externals.append(new External(definition, new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
+    project.builder.rows.externals.append(new External(definition, null, new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
     return position;
 }
 
