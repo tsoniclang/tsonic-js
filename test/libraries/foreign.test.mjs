@@ -18,7 +18,8 @@ test("signed minimum is guarded before C abs and the acknowledged call has no ru
     const prepare = cwd => {
         const headers = join(dirname(process.execPath), "../include/node");
         const file = fileURLToPath(new URL("../support/magnitude.c", import.meta.url));
-        execFileSync("cc", ["-std=c11", "-Wall", "-Werror", "-fPIC", "-shared", "-I", headers, file, "-o", "magnitude.node"], { cwd });
+        const link = process.platform === "darwin" ? ["-bundle", "-undefined", "dynamic_lookup"] : ["-shared"];
+        execFileSync("cc", ["-std=c11", "-Wall", "-Werror", "-fPIC", ...link, "-I", headers, file, "-o", "magnitude.node"], { cwd });
     };
     const native = `
         import { createRequire } from "node:module";

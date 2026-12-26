@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 
 // Install the checkout packages offline. The folders are outside of this repository, so
-// nothing is found in a folder above them. This package is built from its sources in a new folder, without an older `dist`.
+// nothing is found in a folder above them. The released bootstrap runs on Linux. On macOS use
+// the Linux build and check both its source and output digests in the fresh package.
 const work = mkdtempSync(join(tmpdir(), "tsonic-install-")), packs = join(work, "packs"), sources = join(work, "sources");
 after(() => rmSync(work, { recursive: true }));
 
@@ -29,6 +30,20 @@ function write(root, files) {
 }
 // The path of the file with the package of a folder.
 const pack = folder => join(packs, npm(packs, "pack", folder, "--silent").trim().split("\n").at(-1));
+function packCommand(folder) {
+    const files = ["package.json", "README.md", "LICENSE"];
+    function include(path) {
+        const source = join(folder, path);
+        if (statSync(source).isDirectory()) {
+            for (const child of readdirSync(source)) include(path + "/" + child);
+        } else files.push(path);
+    }
+    for (const path of JSON.parse(readFileSync(join(folder, "package.json"), "utf8")).files) include(path);
+    const [packed] = JSON.parse(npm(packs, "pack", folder, "--silent", "--json"));
+    assert.deepEqual(packed.files.map(file => file.path).sort(), files.sort());
+    return join(packs, packed.filename);
+}
+
 function installed(name, files, ...packages) {
     const at = join(work, name);
     write(at, files);
@@ -44,8 +59,11 @@ before(() => {
     for (const name of ["LICENSE", "README.md", "package.json", "command", "compiler", "examples", "libraries", "runtime", "scripts", "src"]) cpSync(name, join(fresh, name), { recursive: true });
     symlinkSync(modules, join(fresh, "node_modules"));
     assert.ok(!existsSync(join(fresh, "dist")) && !existsSync(join(fresh, ".temp")));
-    npm(fresh, "run", "build");
-    command = pack(fresh);
+    if (process.platform === "darwin") {
+        cpSync("dist", join(fresh, "dist"), { recursive: true });
+        npm(fresh, "run", "prepack");
+    } else npm(fresh, "run", "build");
+    command = packCommand(fresh);
     needed = ["@tsonic/node-js", "typescript", "@types/node", "undici-types"].map(name => pack(join(modules, name)));
     write(join(sources, "count"), {
         "package.json": { name: "acme-count", version: "1.0.0", type: "module", files: ["src", "tsonic.json"] }, "tsonic.json": { name: "count", targets: ["js"] },
