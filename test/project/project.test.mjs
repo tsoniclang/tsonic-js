@@ -47,7 +47,7 @@ test("an application emits its main and selects nothing", () => {
     };
     const { launcher, exports, files } = start().done();
     assert.equal(launcher, "start.mjs");
-    assert.deepEqual(exports, [{ module: "module0.mjs", name: "main", parameters: [], result: "Direct" }]);
+    assert.deepEqual(exports, [{ module: "module0.mjs", types: null, name: "main", parameters: [], result: "Direct" }]);
     assert.deepEqual(files.map(file => file.path), ["module0.mjs", "start.mjs"]);
     const refused = "JS_EXPORT Application emission uses the selected main entry";
     assert.equal(start((project, main) => project.choose(main, "main")).refused(), refused);

@@ -306,7 +306,7 @@ class Project {
 
 export function start(entry: string, name: string, waits: boolean): Project {
     let made = new Project();
-    const main = new JavaScriptExport(entry, name, createList<string>(), "Direct");
+    const main = new JavaScriptExport(entry, null, name, createList<string>(), "Direct");
     const file = startModule(main, waits);
     appendRow(made.files, file);
     return move(made);

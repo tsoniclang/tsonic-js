@@ -113,7 +113,8 @@ export async function runtimeFiles(root = fileURLToPath(new URL("../src/runtime/
 export async function write(folder, project, { runtime, extra = new Map() } = {}) {
     const { profile, launcher, exports, bindings } = project;
     const manifest = { target: "js", program: compilerName(), profile, start: launcher, exports, bindings };
-    const files = [...project.files.map(({ path, text }) => [path, text]), ...extra, ["manifest.json", JSON.stringify(manifest, null, 2) + "\n"]];
+    const files = [...project.files, ...project.declarations].map(({ path, text }) => [path, text]);
+    files.push(...extra, ["manifest.json", JSON.stringify(manifest, null, 2) + "\n"]);
     await mkdir(dirname(folder), { recursive: true });
     await mkdir(folder);
     for (const [path, content] of files) {

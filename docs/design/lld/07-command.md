@@ -64,6 +64,9 @@ or writes `package.json`.
 
 Write `target` (`js`), `program` (the command name and version), `profile`, `start` (the launcher path or `null`), `exports` and `bindings` in that order. Use the shared `output/json` functions `quoted`, `texts` and `listed` for strings, lists of strings and lists of written objects.
 
+For libraries, copy the [declaration files](01-output.md#typescript-callers-of-a-library)
+into the output and include the relative `types` path on each export.
+
 ## 6. How the command is built
 
 The program consists of the frontend, `src`, `command` of `tsonic` and `command` of this repository. `commandSources` in `scripts/command-package.mjs` has this list. A name `@folder/name` is a path there. It is one library with these exports: `main` of `command/main.ts`, and the functions of `index.ts` of the frontend and of `src/index.ts`. So the command and the programming interface are the same modules, and the frontend is in the package once.

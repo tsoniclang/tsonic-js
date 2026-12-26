@@ -8,7 +8,9 @@ export function manifestText(project: JavaScriptProject, program: string): strin
     let exports: string[] = [];
     for (let position: uint32 = 0; position < rowCount(project.exports); position += 1) {
         const row: borrow<JavaScriptExport> = rowAt(project.exports, position);
-        exports.add(`{ "module": ${quoted(row.module)}, "name": ${quoted(row.name)}, "parameters": ${texts(row.parameters)}, "result": ${quoted(row.result)} }`);
+        const path = row.types;
+        const types = path === null ? "" : `, "types": ${quoted(path)}`;
+        exports.add(`{ "module": ${quoted(row.module)}${types}, "name": ${quoted(row.name)}, "parameters": ${texts(row.parameters)}, "result": ${quoted(row.result)} }`);
     }
     let bindings: string[] = [];
     for (let position: uint32 = 0; position < rowCount(project.bindings); position += 1) {

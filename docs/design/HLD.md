@@ -41,7 +41,8 @@ numeric domains and library families.
 
 The [ES module exports](lld/01-output.md#6-names) keep the names selected
 by each library root. A JavaScript caller uses those functions and the
-passing conventions in the manifest.
+passing conventions in the manifest. [TypeScript declarations](lld/01-output.md#typescript-callers-of-a-library)
+describe the same calls without adding wrappers.
 
     Program -> exports and reach -> layout -> links and entry checks -> emit -> tree -> printer -> modules of JavaScript -> Node
 

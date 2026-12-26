@@ -24,7 +24,7 @@ A path identifies one module and the files directly in its folder. A layer is th
 | `src/runtime/numbers` | target rounding and exponentiation | — | `power.mjs`, `round.mjs` | 2 | `test/runtime/numbers` |
 | `src/runtime/async` | library conversions, iteration and promise observation | — | `iterable.mjs`, `library.mjs` | 5 | `test/runtime/async` |
 | `src/runtime` | the runtime dependency closure and the common release and fault protocol | — | `catalog.ts`, `fault.mjs`, `files.ts`, `release.mjs` | 1 | `test/runtime` |
-| `src/printer` | rendering JavaScript and recording source positions | — | `module.ts` | 1, 9 | `test/printer` |
+| `src/printer` | rendering JavaScript and recording source positions | — | `module.ts`, `words.ts`, `writer.ts` | 1, 9 | `test/printer` |
 | `src/layout/model` | shapes, places and memory offsets of values | — | `memory.ts`, `place.ts`, `shape.ts`, `union.ts`, `view.ts` | 2 | `test/layout/model` |
 | `src/layout/loans` | JavaScript addresses and keys for loans of the checked program | `src/layout/model` | `addresses.ts`, `place.ts` | 3 | `test/layout/loans` |
 | `src/layout` | constant identity, shared owner counts and the combined layout | `src/layout/loans`, `src/layout/model` | `counts.ts`, `layout.ts` | 2, 3 | `test/layout` |
@@ -87,7 +87,7 @@ This is the complete inventory of source, command, build and example files, incl
 | `src/layout/loans` | `src/layout/loans/addresses.ts`, `src/layout/loans/edges.ts`, `src/layout/loans/forms.ts`, `src/layout/loans/key.ts`, `src/layout/loans/place.ts` |
 | `src/layout/model` | `src/layout/model/memory.ts`, `src/layout/model/place.ts`, `src/layout/model/shape.ts`, `src/layout/model/union.ts`, `src/layout/model/view.ts` |
 | `src/printer` | `src/printer/code.ts`, `src/printer/mapping.ts`, `src/printer/module.ts`, `src/printer/names.ts`, `src/printer/numbers.ts`, `src/printer/repeats.ts`, `src/printer/strength.ts`, `src/printer/words.ts`, `src/printer/writer.ts` |
-| `src/project` | `src/project/emission.ts`, `src/project/files.ts`, `src/project/manifest.ts`, `src/project/start.ts` |
+| `src/project` | `src/project/declarations.ts`, `src/project/emission.ts`, `src/project/files.ts`, `src/project/manifest.ts`, `src/project/start.ts`, `src/project/types.ts` |
 | `src/runtime` | `src/runtime/catalog.ts`, `src/runtime/fault.mjs`, `src/runtime/files.ts`, `src/runtime/release.mjs` |
 | `src/runtime/async` | `src/runtime/async/iterable.mjs`, `src/runtime/async/library.mjs` |
 | `src/runtime/collections` | `src/runtime/collections/array.mjs`, `src/runtime/collections/bytes.mjs`, `src/runtime/collections/map.mjs`, `src/runtime/collections/slice.mjs` |
@@ -262,7 +262,7 @@ All names of a scope are given when the scope is entered: first the module, then
 **Output modules and link names**
 
 The [library manifest](07-command.md#5-manifest) records the public
-names and passing conventions. A library build emits no `.d.ts` for callers.
+names and passing conventions. For library declarations see [TypeScript callers](#typescript-callers-of-a-library).
 
 **Output modules.** A module becomes a file if a selected export belongs to it or if it defines a function or a module constant that is needed. The files are `module0.mjs`, `module1.mjs` and so on in the order of the program.
 
@@ -425,6 +425,8 @@ A module that uses such a function imports it itself. The module that declares i
 | runtime/files.ts | `RuntimeFiles`: the runtime files that the output uses and everything those need | copying them |
 | project/files.ts | `JavaScriptFile`: the path and the text of a generated file, and its source with the mappings | the text of a map: `command/maps` |
 | project/start.ts | `startModule` writes `start.mjs`. The opening `#!/usr/bin/env node` identifies the interpreter when npm installs the file as a package command. It switches the source maps on, loads the module with `main` and calls it ([part 9](09-source-maps.md#4-who-switches-them-on)). If the signature of `main` says `Task<void>`, the module writes `await main();`, so its end and its error are those of the program. If nothing can end the wait, Node ends the program with code 13. | |
+| project/declarations.ts | public signatures, aliases and declaration files | selecting entries |
+| project/types.ts | caller types from closed layouts and passing modes | changing a layout |
 | project/manifest.ts | the data of `manifest.json` | writing it |
 | project/emission.ts | the order of the steps, and the result: a project or one diagnostic | bodies, which `emit` translates |
 | emit/frame/link | the binding for an instance, a constant, a runtime function, an external function or a helper in the current module, with the imports this needs, and which helpers still have to be added, which bindings are never assigned again, and the first limit that is exceeded | names, which the printer chooses; how a helper is written |
@@ -436,9 +438,9 @@ A module that uses such a function imports it itself. The module that declares i
 
 Every step before `emit` is finished for the whole program first. If one of them finds an error, nothing is emitted.
 
-**Result.** `JavaScriptEmission { project, diagnostic, internal }`, where the project or the diagnostic is null. `internal { diagnostic, cause }` is there for a mistake in this repository. The caller adds the text of `cause`, because Tsonic 0.2.0 cannot read it. The caller is JavaScript and cannot test the class of a value, so this is not a union. `JavaScriptProject { files, runtime, profile, launcher, exports, bindings }` contains texts, numbers and lists only. `Refusal { code, message, site }` of the shared compiler has as its `site` the package, the name of the module and the offset there, or null if the options are the cause.
+**Result.** `JavaScriptEmission { project, diagnostic, internal }`, where the project or the diagnostic is null. `internal { diagnostic, cause }` is there for a mistake in this repository. The caller adds the text of `cause`, because Tsonic 0.2.0 cannot read it. The caller is JavaScript and cannot test the class of a value, so this is not a union. `JavaScriptProject { declarations, files, runtime, profile, launcher, exports, bindings }` contains texts, numbers and lists only. `Refusal { code, message, site }` of the shared compiler has as its `site` the package, the name of the module and the offset there, or null if the options are the cause.
 
-The manifest is `{ target, program, profile, start, exports, bindings }`. The target is `js`. The command supplies its name and version in `program`. The project supplies `start` from its launcher, null for a library. The rows of both lists have the fields of the file in its order. An export has `module`, `name`, `parameters` and `result`. A parameter or result is `Location` if it is a loan with an address, otherwise `Direct`. What a caller passes for each is in [part 3](03-loans-and-releases.md#a-caller-outside-of-the-program). A row of `bindings` is `{ id, name, specifier }`: a function without a body that the output uses, the name of its declaration, and the module that the output loads for it. They are in the order of their first use. A member that is reached by its object, and what the output makes itself, load nothing and have no row.
+The manifest is `{ target, program, profile, start, exports, bindings }`. The target is `js`. The command supplies its name and version in `program`. The project supplies `start` from its launcher, null for a library. The rows of both lists have the fields of the file in its order. An export has `module`, `types`, `name`, `parameters` and `result`. For applications `types` is null in the API and omitted by the command. A parameter or result is `Location` if it is a loan with an address, otherwise `Direct`. What a caller passes for each is in [part 3](03-loans-and-releases.md#a-caller-outside-of-the-program). A row of `bindings` is `{ id, name, specifier }`: a function without a body that the output uses, the name of its declaration, and the module that the output loads for it. They are in the order of their first use. A member that is reached by its object, and what the output makes itself, load nothing and have no row.
 
 **One output module**
 
@@ -455,6 +457,35 @@ For each type function, table and shared constant it returns a binding at the fi
 5. The runtime files that the module imports are added to `RuntimeFiles`.
 
 The type functions of `emit/adapters/helper` are not exported. Each module has its own, only for the types it needs.
+
+### TypeScript callers of a library
+
+For each root with selected entries, `project/declarations` writes one `moduleN.d.ts` beside
+`moduleN.mjs`. Use the same publication rows and passing modes as the manifest, including
+renames and re-exports. Each library export in the manifest names its `types` file.
+A package author points the corresponding `exports` condition `types` there before
+`import`. The build leaves the author's package file alone. A sibling `.d.mts` forwards
+direct imports of the `.mjs` to the same declarations. Keep these files in `project.declarations` with no source maps. Only executable
+modules go in `project.files`. Applications have an empty declaration list.
+
+Use closed layouts from [part 2](02-values.md) and closed aliases in `Program.rows.aliases`
+for this root. Declare each alias and use the first local name for a shared closed type.
+Write other types structurally. Do not copy source comments. A thrown failure adds no return arm.
+
+| Value | Declaration |
+| --- | --- |
+| Integer through 32 bits, index, float / 64-bit integer | `number` / `bigint` |
+| Text, truth, absence, optional, untagged choice | `string`, `boolean`, `null`, union with `null`, union |
+| Record, class | Fields on the object. A method lowered to a separate function is absent from the object. |
+| List, fixed array | Array, with literal length for fixed storage. Byte lists have `data` and `count`. Fixed byte and half arrays use their typed arrays. |
+| Map, set | `Map<K, { key: K, value: V }>`, `Set<K>` |
+| Function, task, sequence, async sequence | Call signature, `Promise<T>`, generator, async iterable |
+| Location | Base and key for input, trailing key array and returned base for result, as in [part 3](03-loans-and-releases.md) |
+| Opaque class handle, interface | A branded interface in `handles.d.ts`. One private symbol distinguishes closed types across all roots. Interface values come from the library. Its dispatch functions need the concrete receiver. |
+| Unavailable shape, anonymous cycle or expansion limit | `unknown` with the reason in a comment |
+
+Stop expanding an anonymous structure at depth 128 or after 16,384 expansions
+in a declaration. Shared subtrees can otherwise expand exponentially.
 
 ### The interface of the package
 

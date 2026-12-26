@@ -15,7 +15,12 @@ async function manifest(folder) {
 // The names of the output modules are free. They are numbered here in the order in which the entries name them.
 function numbered(written, list) {
     const names = [...new Set(written[list].map(entry => entry.module))];
-    return { ...written, [list]: written[list].map(entry => ({ ...entry, module: "module" + names.indexOf(entry.module) + ".mjs" })) };
+    return { ...written, [list]: written[list].map(entry => {
+        const stem = "module" + names.indexOf(entry.module);
+        const row = { ...entry, module: stem + ".mjs" };
+        if (entry.types === entry.module.replace(/\.mjs$/, ".d.ts")) row.types = stem + ".d.ts";
+        return row;
+    }) };
 }
 
 async function store(folder, files) {

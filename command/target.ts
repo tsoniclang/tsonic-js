@@ -86,6 +86,10 @@ npx tsonic new js`;
 
 function write(project: JavaScriptProject, output: mut<Output>, folder: string): void {
     const real = realFolder(folder);
+    for (let i: uint32 = 0; i < rowCount(project.declarations); i += 1) {
+        const file = rowAt(project.declarations, i);
+        output.text(file.path, file.text);
+    }
     for (let position: uint32 = 0; position < rowCount(project.files); position += 1) {
         const file = rowAt(project.files, position);
         const source = file.source;

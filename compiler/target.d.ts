@@ -24,6 +24,7 @@ export interface ExternalSite {
 export interface JavaScriptFile { readonly path: string; readonly text: string; readonly source: string | null; readonly mappings: string }
 export interface JavaScriptExport {
     readonly module: string;
+    readonly types: string | null;
     readonly name: string;
     readonly parameters: readonly TargetPassing[];
     readonly result: TargetPassing;
@@ -34,6 +35,7 @@ export interface JavaScriptBinding {
     readonly specifier: string;
 }
 export interface JavaScriptProject {
+    readonly declarations: readonly JavaScriptFile[];
     readonly files: readonly JavaScriptFile[];
     readonly runtime: readonly string[];
     readonly profile: TargetProfile;

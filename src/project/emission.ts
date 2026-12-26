@@ -1,3 +1,4 @@
+import { declarations } from "./declarations.js";
 import { appendRow, createList, type List, rowAt } from "@platform/list";
 import type { Program } from "@program/rows/program";
 import { Refusal } from "@program/targets/refusal";
@@ -34,6 +35,7 @@ export class Startup implements ImplicitlyCopyable {
 }
 
 export class JavaScriptProject {
+    declarations: List<JavaScriptFile>;
     readonly files: List<JavaScriptFile>;
     // The names of the runtime files that the caller copies.
     readonly runtime: List<string>;
@@ -44,6 +46,7 @@ export class JavaScriptProject {
 
     constructor(files: owned<List<JavaScriptFile>>, runtime: owned<List<string>>, startup: Startup,
         exports: owned<List<JavaScriptExport>>, bindings: owned<List<JavaScriptBinding>>) {
+        this.declarations = createList<JavaScriptFile>();
         this.files = move(files);
         this.runtime = move(runtime);
         this.profile = startup.profile;
@@ -123,5 +126,7 @@ export function emitProject(program: Program, options: JavaScriptOptions): JavaS
     }
     const startup = new Startup(options.profile, application ? startPath : null);
     const bindings = bindingRows(program, reach.externals, links.functions.rows);
-    return new JavaScriptEmission(new JavaScriptProject(move(files), runtimeNames(runtime), startup, move(exports), move(bindings)), null, null);
+    let project = new JavaScriptProject(move(files), runtimeNames(runtime), startup, move(exports), move(bindings));
+    if (!application) project.declarations = declarations(program, layout, links.modules, publications.rows, project.exports);
+    return new JavaScriptEmission(move(project), null, null);
 }

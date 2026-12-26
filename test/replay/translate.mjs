@@ -45,7 +45,8 @@ export function translated({ arguments: words, files, runs, recorded }) {
     let result = recorded;
     if (recorded?.manifest !== undefined) {
         const { entries, bindings, launcher, ...header } = recorded.manifest;
-        result = { ...recorded, manifest: { target: "js", program: program(), ...header, start: launcher, exports: entries, bindings: bindings.map(bindingOf) } };
+        result = { ...recorded, manifest: { target: "js", program: program(), ...header, start: launcher, exports: launcher === null
+            ? entries.map(row => ({ ...row, types: row.module.replace(/\.mjs$/, ".d.ts") })) : entries, bindings: bindings.map(bindingOf) } };
     }
     if (recorded?.diagnostics !== undefined) result = { ...recorded, diagnostics: recorded.diagnostics.map(row => placed(row, files)) };
     // Without providers a module has no native file, also if the case has a file with that name.

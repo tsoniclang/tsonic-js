@@ -39,7 +39,8 @@ test("current replay translates the old manifest and the client that reads it", 
     assert.equal(recorded.manifest.target, "js");
     assert.match(recorded.manifest.program, /^tsonic-js /);
     assert.equal(recorded.manifest.start, original.recorded.manifest.launcher);
-    assert.deepEqual(recorded.manifest.exports, original.recorded.manifest.entries);
+    assert.deepEqual(recorded.manifest.exports, original.recorded.manifest.entries.map(row =>
+        ({ ...row, types: row.module.replace(/\.mjs$/, ".d.ts") })));
     assert.match(files["run1.mjs"], /manifest\.json.*\.exports/);
     assert.match(original.files["run1.mjs"], /manifest\.json.*\.entries/);
 });

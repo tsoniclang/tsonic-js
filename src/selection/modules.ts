@@ -12,13 +12,17 @@ import { type ModuleMembers, type Reach, ReachedModules } from "@program/targets
 // An output file and what is defined in it, in the order of the program.
 export class OutputModule {
     readonly module: ModuleId;
+    readonly stem: string;
+    readonly types: string;
     readonly path: string;
     readonly members: ModuleMembers;
     notes: Uint32Vector;
 
     constructor(module: ModuleId, position: uint32, members: owned<ModuleMembers>) {
         this.module = module;
-        this.path = concat(concat("module", decimal(position)), ".mjs");
+        this.stem = concat("module", decimal(position));
+        this.path = concat(this.stem, ".mjs");
+        this.types = concat(this.stem, ".d.ts");
         this.members = move(members);
         this.notes = new Uint32Vector(0xffff_ffff);
     }

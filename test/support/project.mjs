@@ -88,7 +88,17 @@ export function compile(files, options = {}) {
     assert.ok(modules.length > 0);
     const launchers = names ? [] : ["start.mjs"];
     const runtime = existsSync(join(out, "runtime")) ? readdirSync(join(out, "runtime")).sort() : [];
-    const top = [".tsonic", ...modules, ...modules.map(module => module + ".map"), ...launchers, "manifest.json", ...(runtime.length > 0 ? ["runtime"] : [])];
+    const declarations = [];
+    if (names) {
+        const roots = new Set(manifest.exports.map(row => row.module));
+        for (const root of roots) {
+            const stem = root.slice(0, -4);
+            declarations.push(stem + ".d.ts", stem + ".d.mts");
+            for (const row of manifest.exports) if (row.module === root) assert.equal(row.types, stem + ".d.ts");
+        }
+        if (declarations.some(path => readFileSync(join(out, path), "utf8").includes('import("./handles.js")'))) declarations.push("handles.d.ts");
+    }
+    const top = [".tsonic", ...declarations, ...modules, ...modules.map(module => module + ".map"), ...launchers, "manifest.json", ...(runtime.length > 0 ? ["runtime"] : [])];
     assert.deepEqual(readdirSync(out).sort(), top.sort());
     const used = [...imported(out, [...modules, ...launchers])].filter(file => file.startsWith("runtime"));
     assert.deepEqual(used.map(file => basename(file)).sort(), runtime);

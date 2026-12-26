@@ -184,7 +184,10 @@ export function declared(builder: mut<Builder>, kind: Kind): TypeId {
     return builder.types.nominal(declaration, none, kind);
 }
 
-export function view(builder: mut<Builder>): uint32 { return declared(builder, kindInterface).position; }
+export function view(builder: mut<Builder>): uint32 {
+    builder.rows.addName(new Id<Declaration>(builder.declarations), "View", origin());
+    return declared(builder, kindInterface).position;
+}
 
 export function field(builder: mut<Builder>, name: string, type: uint32, mode: uint32, frozen: boolean): void {
     const declaration = new FieldDeclaration(origin(), frozen, false);
