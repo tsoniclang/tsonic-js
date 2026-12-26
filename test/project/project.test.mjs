@@ -177,17 +177,21 @@ for (const [name, use] of Object.entries(ways)) test("a body needs a function th
     assert.match(texts(project.done())["module1.mjs"], /function needed\((\$1)?\) \{\s*\}\s*export \{ needed \};/);
 });
 
-test("a task releases its result, and a plain release needs nothing", () => {
+test("a task or an exported owner needs the release hook, a plain local release does not", () => {
     const start = write => {
         const { project, main } = library(), leaf = project.module("leaf.ts"), type = project.owner("File");
         project.hook(type, project.taking(leaf, "close", type));
         write(project, main, type);
-        return project.done().files.length;
+        return project.done().files;
     };
     const publish = (project, main, write, task) => project.publish(main, "run", project.function(main, "run", write, task));
-    assert.equal(start((project, main, type) => publish(project, main, code => code.output(type), true)), 2);
-    assert.equal(start((project, main, type) => publish(project, main, code => code.output(type), false)), 1);
-    assert.equal(start((project, main, type) => publish(project, main, code => code.release(code.local(type), type, true))), 1);
+    const task = start((project, main, type) => publish(project, main, code => code.output(type), true));
+    assert.equal(task.length, 2);
+    const owned = start((project, main, type) => publish(project, main, code => code.output(type), false));
+    assert.deepEqual(owned.map(file => file.path), ["module0.mjs", "module1.mjs"]);
+    assert.match(owned[1].text, /function close\(/);
+    const plain = start((project, main, type) => publish(project, main, code => code.release(code.local(type), type, true)));
+    assert.deepEqual(plain.map(file => file.path), ["module0.mjs"]);
 });
 
 test("functions that call each other in a circle are found once", async () => {
