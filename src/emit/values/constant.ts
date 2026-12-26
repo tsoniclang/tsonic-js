@@ -44,8 +44,8 @@ function number(tree: mut<Tree>, domain: NumericDomain, high: uint32, low: uint3
 }
 
 export function scalar(tree: mut<Tree>, value: Scalar): ExpressionId {
-    const subject = value.kind.subject;
-    if (is<NumericDomain>(subject)) return number(tree, subject, value.bits.high, value.bits.low);
+    const subject = value.kind.domain();
+    if (subject !== null) return number(tree, subject, value.bits.high, value.bits.low);
     if (value.kind.same(kindBoolean)) return tree.expressions.add(new TruthLiteral(value.bits.low !== 0));
     // An index.
     return integer(tree, value.bits.low);

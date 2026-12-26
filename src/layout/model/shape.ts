@@ -167,8 +167,8 @@ function formOf(type: Type): Form {
 }
 
 function plainForm(kind: Kind): Form {
-    const subject = kind.subject;
-    if (is<NumericDomain>(subject)) return wide(subject) ? formBigInt : formNumber;
+    const subject = kind.domain();
+    if (subject !== null) return wide(subject) ? formBigInt : formNumber;
     if (kind.same(kindAbsence)) return formNull;
     if (kind.same(kindBoolean)) return formBoolean;
     return kind.same(kindString) ? formString : formObject;
@@ -202,8 +202,8 @@ function ambiguous(types: Types, union: TypeId): boolean {
 }
 
 function bytes(types: Types, element: TypeId): boolean {
-    const subject = types.kind(element).subject;
-    return is<NumericDomain>(subject) && subject.same(domainUInt8);
+    const subject = types.kind(element).domain();
+    return subject !== null && subject.same(domainUInt8);
 }
 
 // Whether a loan refers to a place that can be replaced, so that it can need an address. That is each loan for change
@@ -214,10 +214,10 @@ export function replaceable(types: Types, type: TypeId, change: boolean): boolea
 }
 
 function libraryShape(types: Types, type: TypeId, library: Library): Shape {
-    if (library.same(libraryIndex)) return new PlainShape(formNumber, library.name);
-    if (library.same(libraryPosition) || library.same(libraryRegExp) || library.same(libraryMatch)) return new PlainShape(formObject, library.name);
+    if (library.same(libraryIndex)) return new PlainShape(formNumber, library.name());
+    if (library.same(libraryPosition) || library.same(libraryRegExp) || library.same(libraryMatch)) return new PlainShape(formObject, library.name());
     if (library.same(libraryUnknown)) return new HandleShape();
-    if (library.arity === 0) return new ResourceShape(library, null);
+    if (library.arity() === 0) return new ResourceShape(library, null);
     if (library.same(librarySet)) return new MapShape(null);
     if (library.same(libraryMap)) return new MapShape(types.argument(type, 1));
     const payload = types.argument(type, 0);
@@ -230,8 +230,8 @@ function libraryShape(types: Types, type: TypeId, library: Library): Shape {
 }
 
 function plainShape(kind: Kind): Shape | null {
-    const subject = kind.subject;
-    if (is<NumericDomain>(subject)) return new NumberShape(subject);
+    const subject = kind.domain();
+    if (subject !== null) return new NumberShape(subject);
     if (kind.same(kindString)) return new PlainShape(formString, "String");
     if (kind.same(kindEntry)) return new PlainShape(formObject, "Entry");
     return kind.same(kindAbsence) || kind.same(kindBoolean) ? new PlainShape(plainForm(kind), plainForm(kind).label) : null;
