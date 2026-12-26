@@ -1,8 +1,8 @@
-export type JavaScriptOptions = Handle<"JavaScriptOptions">;
+export type JavaScriptOptions = Handle<"JavaScriptOptions"> & { test: boolean };
 
 export type TargetProfile = "Node" | "NodeWorker";
 export type TargetPassing = "Direct" | "Location";
-export type TargetCode = "JS_ROOT" | "JS_NAME" | "JS_ENTRY" | "JS_PROVIDER" | "JS_LIMIT" | "JS_INTERNAL";
+export type TargetCode = "JS_ATTR" | "JS_ASYNC01" | "JS_ASYNC02" | "JS_ASYNC03" | "JS_EXPORT" | "JS_PROVIDER" | "JS_LIMIT" | "JS_INTERNAL";
 export type LinkForm = "native" | "native new" | "function" | "new" | "read" | "write" | "base" | "make";
 export type LinkAccess = "named" | "member" | "default" | "object";
 export type LinkConversion = "same" | "text" | "error" | "bytes" | "data" | "null" | "undefined" | "list" | "task" | "promise" | "function" | "rest" | "union";
