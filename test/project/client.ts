@@ -18,7 +18,7 @@ import { CaptureSlot, InputSlot, localSlot, resultSlot, Slot, type SlotRole, tem
 import { Copy, Write } from "@core/operations/transfer";
 import { Facts, Verified } from "@core/bodies/verified";
 import { appendRow, createList, type List } from "@platform/list";
-import { Entry, External, Module, ModuleConstant, Site } from "@program/rows/boundary";
+import { Entry, External, Module, ModuleConstant, Overload, Site } from "@program/rows/boundary";
 import { Application, Closure, Instance, ordinaryForm, taskForm } from "@core/bodies/function";
 import { Program, ProgramRows } from "@program/rows/program";
 import { Lines } from "@source/position";
@@ -329,7 +329,7 @@ export function external(project: mut<Project>, definition: Definition, id: stri
     const header = signature(project, draft, 0);
     const rules = new ExternalRules(id, false, new OperationRule(false, true, true, new OperationSupport(null, null), null), null, new InputRules(createList<ParameterRule>(), createList<PlaceRule>()));
     const position = project.builder.rows.externals.count();
-    project.builder.rows.externals.append(new External(definition, null, new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
+    project.builder.rows.externals.append(new External(definition, new Overload(null, 0), new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
     return position;
 }
 

@@ -10,7 +10,7 @@ import { domainFloat16, domainBFloat16, domainFloat32, domainFloat64, domainInt1
     domainUInt8, type NumericDomain } from "@names/declarations/standard";
 import { createList } from "@platform/list";
 import { Delivery } from "@core/storage/delivery";
-import { Entry, External, Module, ModuleConstant } from "@program/rows/boundary";
+import { Entry, External, Module, ModuleConstant, Overload } from "@program/rows/boundary";
 import { Application, type BodyForm, Closure, Instance, ordinaryForm, sequenceForm, taskForm } from "@core/bodies/function";
 import { ArmPart, ClassForm, ClassLayout, Cleanup, type CleanupPart, ElementsPart, Field, FieldPart, PayloadPart, RecordLayout } from "@core/storage/layout";
 import { Counter } from "@diagnostics/counter";
@@ -342,7 +342,7 @@ export function external(builder: mut<Builder>, draft: Draft, name: string, spec
     const rules = new ExternalRules(name, false, new OperationRule(false, true, true, new OperationSupport(null, null), null), null, new InputRules(createList<ParameterRule>(), createList<PlaceRule>()));
     const position = builder.rows.externals.count();
     const named = definition(builder, name);
-    builder.rows.externals.append(new External(named, null, new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
+    builder.rows.externals.append(new External(named, new Overload(null, 0), new Application(null, new Run<TypeRow>(0, 0)), header, move(rules)));
     const target = new LibraryExport(specifier, accessNamed, name);
     builder.links.add(name, formNative, target);
     return position;
