@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, readdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rename, symlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { commandPackage } from "../../scripts/command-package.mjs";
@@ -51,6 +51,17 @@ test("the printed command runs with a quoted output path", async () => {
     assert.equal(line, "node './-my team'\\''s build/js/start.mjs'");
     const result = await launch("sh", ["-c"], at, [line]);
     assert.equal(result.code, 0, result.errors);
+});
+
+test("the command package finds its native files through linked script and output folders", async () => {
+    const scripts = join(folder, "scripts"), parent = join(folder, "deep", "inside"), link = join(folder, "link");
+    await symlink(resolve("scripts"), scripts, "dir");
+    await mkdir(parent, { recursive: true });
+    await symlink(parent, link, "dir");
+    const result = await execute(join(scripts, "command-package.mjs"), [join(link, "package")], folder);
+    assert.equal(result.code, 0, result.errors);
+    const reader = await import(join(parent, "package/src/backend/command/reader.mjs"));
+    assert.equal(reader.Reader, (await import("../../command/reader.mjs")).Reader);
 });
 
 test("the command builds itself, and the result builds the same", async () => {
