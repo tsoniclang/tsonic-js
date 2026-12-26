@@ -34,6 +34,15 @@ The language is described in the [specification](https://github.com/tsoniclang/t
 
 ## 2. From Program to the native program
 
+The JavaScript backend borrows [rows and layouts](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/00-core-and-program.md#7-program)
+from `Program`. A [`Kind`](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/01-source-to-signatures.md#6-types)
+identifies a position in the shared type vocabulary. Use its queries for
+numeric domains and library families.
+
+The [ES module exports](lld/01-output.md#6-names) keep the names selected
+by each library root. A JavaScript caller uses those functions and the
+passing conventions in the manifest.
+
     Program -> exports and reach -> layout -> links and entry checks -> emit -> tree -> printer -> modules of JavaScript -> Node
 
 | Step | Folder | Gives | Part |

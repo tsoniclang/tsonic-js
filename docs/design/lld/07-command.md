@@ -4,6 +4,10 @@ What the target `js` adds to the command line of the shared compiler.
 
 The command line is written in Tsonic in the folder `command` of the repository `tsonic`. [Part 21](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/21-command.md) of its design has the commands, the settings, the rounds in which sources are found, and the interface `Target`. The rules for packages, files and names are in [part 13](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/13-modules.md). This file says what this repository adds.
 
+Report target-specific input paths to the [shared writer](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/21-command.md#7-writing-the-output).
+Its single ordered set includes every installation path and the resolved
+package folder, even when several paths identify the same installation.
+
 ## 1. Files
 
 | File | Owns | Excludes |

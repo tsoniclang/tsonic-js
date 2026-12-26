@@ -2,6 +2,9 @@
 
 Which tests exist, what each proves, and how the output is compared with that of the released compiler 0.2.0.
 
+The shared `scripts/handbook.mjs` uses `--target=js` by default. It
+checks printed diagnostics as well as codes on this target.
+
 ## 1. Files
 
 Each test lives with its subject. The observations below describe the test entries. The inventory includes every file, including inputs for the command, replay records, private client files and package fixtures. A replay name is the path under `test/replay/corpus` without its JSON suffix. The reader traverses every subject below it. Example inputs are read from their subject folders with the same local names used by the compiler. A replay checks every example, including files below those folders. Imports inside the programs and worker scripts that a test writes are relative to their temporary project. Only imports of the test itself use its location in this tree.

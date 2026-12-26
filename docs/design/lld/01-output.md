@@ -261,6 +261,9 @@ All names of a scope are given when the scope is entered: first the module, then
 
 **Output modules and link names**
 
+The [library manifest](07-command.md#5-manifest) records the public
+names and passing conventions. A library build emits no `.d.ts` for callers.
+
 **Output modules.** A module becomes a file if a selected export belongs to it or if it defines a function or a module constant that is needed. The files are `module0.mjs`, `module1.mjs` and so on in the order of the program.
 
 **Link names.** The name that a module exports is data of the tree (`Export { binding, name }`), and importers use the same text. The name inside the module can differ. So modules can be printed in any order.

@@ -4,7 +4,7 @@ How the backend answers `find` and `describe` of the frontend ([part 14 of its d
 
 The command makes the inputs of `describe` and turns its answer into calls of the frontend and of the backend ([section 3](#3-reading)). What the frontend cannot take, such as plain data with a list in a field, it leaves out.
 
-[Tsonic libraries](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/13-modules.md), such as `@tsonic/node-js`, are source and need no reader.
+[Tsonic libraries](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/13-modules.md), such as `@tsonic/node-js`, are source and need no reader. Node performs the transfer of a message port and its queued state. The [descriptor receipt](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/16-our-libraries.md#2-node-and-js) is internal to the native providers.
 
 The declarations under `types` in a Tsonic package are for editors.
 [Part 21](https://github.com/tsoniclang/tsonic/blob/main/spec/current/lld/21-command.md)
@@ -455,6 +455,8 @@ A native file is ordinary JavaScript. It knows nothing of the runtime of the out
 | everything else: a class of the program, a map, a `Shared`, a position, a union of two types with the same `typeof` | the object of the program. A native file only passes it on. |
 
 **A class of the program is passed on as it is,** also if it contains bytes or a task. Its form is not promised. So a function of the library that wants to give such an object to its native file gives it the fields as inputs, or a record type.
+
+**Native fields.** A JavaScript wrapper supplies the fields in its declaration. Checking never runs the wrapper to inspect a returned object. The native layout checks of the statically typed targets require metadata that a JavaScript object does not supply.
 
 **What is converted.** Convert bytes and other differing values, including inside a promised result, iterator item or function signature. They are converted where they stand by themselves, behind `| null`, as a member of another union, as an element of a list, a field of a record type, the result of a task or an item of a sequence. A place is never converted, because it is the storage itself. A slice for change is no place, also not in a function type: its elements can be written, but nothing puts another slice there ([part 3](03-loans-and-releases.md#3-which-form-a-loan-gets)). The type decides everything, so the rules of a native file say nothing about it. A function without such a type is called directly, as before, and costs nothing.
 
