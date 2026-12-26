@@ -12,7 +12,7 @@ import { createList } from "@platform/list";
 import { Delivery } from "@core/storage/delivery";
 import { Entry, External, Module, ModuleConstant, Overload } from "@program/rows/boundary";
 import { Application, type BodyForm, Closure, Instance, ordinaryForm, sequenceForm, taskForm } from "@core/bodies/function";
-import { ArmPart, ClassForm, ClassLayout, Cleanup, type CleanupPart, ElementsPart, Field, FieldPart, PayloadPart, RecordLayout } from "@core/storage/layout";
+import { ArmPart, ClassForm, ClassLayout, Cleanup, type CleanupPart, ElementsPart, Field, FieldDeclaration, FieldPart, PayloadPart, RecordLayout } from "@core/storage/layout";
 import { Counter } from "@diagnostics/counter";
 import { budgetWork } from "@diagnostics/dimensions";
 import { Reports } from "@diagnostics/reports";
@@ -187,7 +187,8 @@ export function declared(builder: mut<Builder>, kind: Kind): TypeId {
 export function view(builder: mut<Builder>): uint32 { return declared(builder, kindInterface).position; }
 
 export function field(builder: mut<Builder>, name: string, type: uint32, mode: uint32, frozen: boolean): void {
-    builder.fields.append(builder.rows.fields.add(new Field(origin(), name, typeAt(type), passing(mode), frozen)));
+    const declaration = new FieldDeclaration(origin(), frozen, false);
+    builder.fields.append(builder.rows.fields.add(new Field(declaration, name, typeAt(type), passing(mode))));
 }
 
 export function record(builder: mut<Builder>, name: string): uint32 {
