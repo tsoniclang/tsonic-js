@@ -5,6 +5,10 @@ Use Node 26 from 26.13.1 on Linux x64 with glibc 2.38 or later, or on macOS 13.5
 The [launcher](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/start/install.md)
 starts the native JavaScript compiler. Node runs the emitted modules.
 
+JavaScript is one of the [four targets in Tsonic 0.3.0](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/reference/targets.md#which-features-can-i-use).
+It implements CPU vectors one element at a time, checks GPU kernels and
+reports no devices. Raw pointers and allocators are unavailable.
+
 ## Install and run a program
 
 In an empty project folder, install the launcher and backend and create the starter program.
