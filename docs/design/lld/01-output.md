@@ -470,6 +470,9 @@ modules go in `project.files`. Applications have an empty declaration list.
 
 Use closed layouts from [part 2](02-values.md) and closed aliases in `Program.rows.aliases`
 for this root. Declare each alias and use the first local name for a shared closed type.
+When a public word cannot bind a type or changes how TypeScript reads a type reference,
+declare a fresh local type and export it under the public word. References use that local.
+A function and type with the same public spelling share a binding and one export clause.
 Write other types structurally. Do not copy source comments. A thrown failure adds no return arm.
 
 | Value | Declaration |

@@ -162,3 +162,39 @@ test("each root keeps its own aliases, including records used only in declaratio
         show(amount);`);
     run(result.cwd, [...args, "both.mts"]);
 });
+
+// Includes strict bindings, primitive types, type operators and contextual words.
+// Tsonic rejects the default export in the frontend.
+const words = `arguments eval globalThis undefined constructor break case catch class const continue debugger delete do else
+enum export extends false finally for function if import in instanceof new null return super switch this throw true try
+typeof var void while with implements interface let package private protected public static yield abstract accessor as asserts
+assert any async await boolean declare get infer intrinsic is keyof module namespace never out readonly require number object
+satisfies set string symbol type unique unknown using from global bigint override of defer`.split(/\s+/);
+
+test("a keyword can name both a type and a function, including in references", () => {
+    const other = words.map((word, i) => word === "as" ? words.indexOf("from") : word === "from" ? words.indexOf("as") : i);
+    const library = words.map((_, i) => `export type T${i} = { field${i}: boolean };
+        export function fn${i}(x: T${other[i]}): T${other[i]} { return x; }`).join("\n");
+    const root = words.map((word, i) => `export { type T${i} as ${word}, fn${i} as ${word} } from "./lib";`).join("\n");
+    const output = compile({ "main.ts": root, "lib.ts": library }, { names: words });
+    const entry = output.manifest.exports[0];
+    const calls = words.map((word, i) => {
+        const name = words[other[i]];
+        return `const v${i}: api.${name} = api.${word}({ field${other[i]}: true });
+            const b${i}: boolean = v${i}.field${other[i]};`;
+    });
+    write(output.cwd, "words.mts", [`import * as api from "./out/${entry.module}";`, ...calls].join("\n"));
+    run(output.cwd, [...args, "words.mts"]);
+});
+
+test("re-exported as and from aliases without a function of the same name", () => {
+    const output = compile({
+        "main.ts": 'export { type type as as } from "./words.js"; export { type as from } from "./words.js"; export function main(): void {}',
+        "words.ts": "export type type = boolean; export type as = boolean; export function from(): type { return true; } export function type(): type { return true; } export function as(): as { return true; }",
+    }, { names: ["main"] });
+    const entry = output.manifest.exports[0];
+    write(output.cwd, "use.mts", `import type * as api from "./out/${entry.module}";
+        const a: api.as = true;
+        const b: api.from = a;`);
+    run(output.cwd, [...args, "use.mts"]);
+});

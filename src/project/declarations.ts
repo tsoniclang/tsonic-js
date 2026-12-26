@@ -44,17 +44,28 @@ function prefixOf(program: Program, entries: List<Entry>): string {
     return prefix;
 }
 
+function publish(out: mut<Writer>, local: string, name: string): void {
+    out.text("export { ");
+    out.text(local);
+    out.text(" as ");
+    property(out, name);
+    out.text(" };");
+    out.line();
+}
+
 function aliases(d: mut<Declaration>, types: PublicTypes, module: OutputModule): void {
     for (let i: uint32 = 0; i < types.program.rows.aliases.count(); i += 1) {
         const alias = types.program.rows.aliases.at(new Id<ExportedAlias>(i));
         if (!alias.root.same(module.module)) continue;
         d.begin();
-        d.out.text("export type ");
-        d.out.text(alias.name);
+        const local = types.local(d.prefix, alias.name);
+        d.out.text(local === alias.name ? "export type " : "type ");
+        d.out.text(local);
         d.out.text(" = ");
         types.expand(d, alias.type);
         d.out.text(";");
         d.out.line();
+        if (local !== alias.name) publish(d.out, local, alias.name);
     }
 }
 
@@ -100,20 +111,16 @@ function parameters(d: mut<Declaration>, types: PublicTypes, entry: Entry, row: 
 
 function signature(d: mut<Declaration>, types: PublicTypes, entry: Entry, row: JavaScriptExport, i: uint32): void {
     d.begin();
-    const direct = bindingName(row.name);
-    const name = direct ? row.name : concat(concat(d.prefix, "entry"), decimal(i));
+    // A local type and a function can merge. Two re-exports of the same spelling cannot.
+    const local = types.local(d.prefix, row.name);
+    const shared = local !== row.name;
+    const direct = !shared && bindingName(row.name);
+    const name = shared || direct ? local : concat(concat(d.prefix, "entry"), decimal(i));
     if (direct) d.out.text("export ");
     d.out.text("declare function ");
     d.out.text(name);
     parameters(d, types, entry, row);
-    if (!direct) {
-        d.out.text("export { ");
-        d.out.text(name);
-        d.out.text(" as ");
-        property(d.out, row.name);
-        d.out.text(" };");
-        d.out.line();
-    }
+    if (!direct && !shared) publish(d.out, name, row.name);
 }
 
 function root(d: mut<Declaration>, types: PublicTypes, module: OutputModule, entries: List<Entry>, rows: List<JavaScriptExport>): string {

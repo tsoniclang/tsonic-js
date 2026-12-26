@@ -1,5 +1,6 @@
 import type { Types } from "@types/formation/formation";
 import { Id } from "@base/identity/id";
+import { TextIndex } from "@base/text/text-index";
 import { PairIndex } from "@base/identity/pair-index";
 import { type Uint32Vector, zeros } from "@base/identity/uint32-vector";
 import { libraryAsyncSequence, librarySequence, libraryTask } from "@names/declarations/standard";
@@ -13,7 +14,7 @@ import type { Layout } from "../layout/layout.js";
 import { ArrayShape, formObject, FunctionShape, ListShape, MapShape, NumberShape, ObjectShape, PlainShape, replaceable,
     ResourceShape, SliceShape, UnionShape, ViewShape, wide } from "../layout/model/shape.js";
 import { concat, decimal } from "../platform/format.js";
-import { memberName, quote } from "../printer/words.js";
+import { aliasName, memberName, quote } from "../printer/words.js";
 import { Writer } from "../printer/writer.js";
 
 // The stack is local to the declaration. A root can give a different name to the same closed type.
@@ -57,21 +58,30 @@ export class PublicTypes {
     readonly program: borrow<Program, program>;
     readonly layout: borrow<Layout, layout>;
     private names: PairIndex;
+    private indirect: TextIndex;
 
     constructor(program: Program, layout: Layout, root: ModuleId) {
         this.program = program;
         this.layout = layout;
         this.names = new PairIndex();
+        this.indirect = new TextIndex(program.rows.aliases.count());
         for (let i: uint32 = 0; i < program.rows.aliases.count(); i += 1) {
             const row = program.rows.aliases.at(new Id<ExportedAlias>(i));
-            if (row.root.same(root)) this.names.insert(row.type.position, 0, i);
+            if (!row.root.same(root)) continue;
+            this.names.insert(row.type.position, 0, i);
+            if (!aliasName(row.name)) this.indirect.intern(row.name);
         }
+    }
+
+    local(prefix: string, name: string): string {
+        const index = this.indirect.lookup(name);
+        return index === null ? name : concat(concat(prefix, "type"), decimal(index));
     }
 
     write(d: mut<Declaration>, type: TypeId): void {
         const name = this.names.lookup(type.position, 0);
         if (name === null) this.expand(d, type);
-        else d.out.text(this.program.rows.aliases.at(new Id<ExportedAlias>(name)).name);
+        else d.out.text(this.local(d.prefix, this.program.rows.aliases.at(new Id<ExportedAlias>(name)).name));
     }
 
     expand(d: mut<Declaration>, type: TypeId): void {

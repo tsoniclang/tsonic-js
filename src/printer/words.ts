@@ -34,6 +34,15 @@ export function memberName(text: string): boolean {
 
 export function bindingName(text: string): boolean { return memberName(text) && !reserved(text); }
 
+// An exported alias also needs to parse as a type reference. Some contextual words start
+// a type operator, and primitive type names cannot be rebound. Keep globalThis for built-ins.
+export function aliasName(text: string): boolean {
+    return bindingName(text) && text !== "as" && text !== "infer" && text !== "keyof" && text !== "readonly"
+        && text !== "unique" && text !== "intrinsic" && text !== "any" && text !== "bigint" && text !== "boolean"
+        && text !== "never" && text !== "number" && text !== "object" && text !== "string" && text !== "symbol"
+        && text !== "undefined" && text !== "unknown" && text !== "globalThis";
+}
+
 function digit(value: uint32): string {
     const text = sliceUnits("0123456789abcdef", value, value + 1);
     if (text === null) throw new Error("Invalid hexadecimal digit");
