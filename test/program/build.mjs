@@ -281,6 +281,9 @@ export class Program {
     guard(payload) { return client.guard(this.builder, payload); }
     failure() { return client.failure(this.builder); }
     view() { return client.view(this.builder); }
+    unimplemented(seen, inputs, result, content = "value") {
+        client.unimplemented(this.builder, seen, inputs.draft, client.functionResult(result, mode[content]));
+    }
     // An input is a type, or [type, content].
     callable(inputs, result = this.nothing, content = "value") {
         for (const input of inputs) { const [type, content] = [input, "value"].flat(); client.parameter(this.builder, type, mode[content]); }

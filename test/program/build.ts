@@ -12,7 +12,7 @@ import { createList } from "@platform/list";
 import { Delivery } from "@core/storage/delivery";
 import { Entry, External, Module, ModuleConstant, Overload } from "@program/rows/boundary";
 import { Application, type BodyForm, Closure, Instance, ordinaryForm, sequenceForm, taskForm } from "@core/bodies/function";
-import { ArmPart, ClassForm, ClassLayout, Cleanup, type CleanupPart, ElementsPart, Field, FieldDeclaration, FieldPart, PayloadPart, RecordLayout } from "@core/storage/layout";
+import { ArmPart, ClassForm, ClassLayout, Cleanup, type CleanupPart, ElementsPart, Field, FieldDeclaration, FieldPart, InterfaceLayout, Requirement, PayloadPart, RecordLayout } from "@core/storage/layout";
 import { Counter } from "@diagnostics/counter";
 import { budgetWork } from "@diagnostics/dimensions";
 import { Reports } from "@diagnostics/reports";
@@ -279,7 +279,42 @@ export function closure(builder: mut<Builder>, draft: owned<Draft>, result: uint
 
 export function member(builder: mut<Builder>, instance: uint32): void { builder.functions.append(new Id<InstanceKey>(instance)); }
 
+// A requirement takes the interface as receiver. The concrete implementation supplies the other inputs and result.
+function requirement(builder: mut<Builder>, seen: TypeId, member: CallSignature): Id<Requirement> {
+    let inputs = new IdList<Input>();
+    for (let i: uint32 = 0; i < member.inputs.count; i += 1) {
+        const id = builder.rows.pool.at(member.inputs, i);
+        if (i === 0) {
+            const receiver = new Input(seen, builder.rows.inputs.at(id).content);
+            inputs.append(builder.rows.inputs.add(receiver));
+        } else inputs.append(id);
+    }
+    const contract = new CallSignature(builder.rows.pool.run(inputs), true, member.result, member.content, member.origins);
+    return builder.rows.requirements.add(new Requirement(null, contract));
+}
+
+function layoutView(builder: mut<Builder>, seen: TypeId, members: IdList<Requirement>): void {
+    const run = builder.rows.pool.run(members);
+    builder.rows.addInterface(new InterfaceLayout(origin(), seen, "View", null, run));
+}
+
+// A requirement without an implementing class is given directly by a draft signature.
+export function unimplemented(builder: mut<Builder>, seen: uint32, draft: Draft, result: Result): void {
+    let members = new IdList<Requirement>();
+    const header = signature(builder, draft, result);
+    members.append(requirement(builder, typeAt(seen), header));
+    layoutView(builder, typeAt(seen), members);
+}
+
 export function delivery(builder: mut<Builder>, concrete: uint32, seen: uint32): uint32 {
+    if (builder.rows.interfaceLayout(typeAt(seen)) === null) {
+        let members = new IdList<Requirement>();
+        for (let i: uint32 = 0; i < builder.functions.count(); i += 1) {
+            const header = builder.rows.instances.at(builder.functions.at(i)).signature;
+            members.append(requirement(builder, typeAt(seen), header));
+        }
+        layoutView(builder, typeAt(seen), members);
+    }
     const functions = builder.rows.pool.run(builder.functions);
     builder.functions.clear();
     const position = builder.rows.deliveries.count();
