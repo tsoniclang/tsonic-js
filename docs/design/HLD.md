@@ -181,4 +181,4 @@ The [loop emitter](lld/04-functions.md) can walk a whole borrowed list directly 
 has the required private slots. Neither choice changes which reads or effects occur.
 Use `JS_ATTR` for a marker that JavaScript cannot represent. Node provides no native vector operations
 for this API. Its typed arrays support portable vector code but a plain loop is faster.
-The target has no raw addresses or GPU provider.
+The target has no raw addresses. JavaScript checks kernels and its host provider reports no GPU devices. Mojo can execute kernels on supported Linux hardware. C# and Rust reject GPU imports.
