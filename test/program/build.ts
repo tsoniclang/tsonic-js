@@ -193,7 +193,7 @@ export function field(builder: mut<Builder>, name: string, type: uint32, mode: u
 
 export function record(builder: mut<Builder>, name: string): uint32 {
     const declaration = new Id<Declaration>(builder.declarations);
-    builder.rows.addName(declaration, name);
+    builder.rows.addName(declaration, name, origin());
     const type = declared(builder, kindNominal);
     layoutOf(builder, type, name);
     return type.position;
